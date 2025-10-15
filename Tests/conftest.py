@@ -3,42 +3,42 @@ import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
+from dotenv import load_dotenv
 
-# Base URL and Selenium Grid Hub URL - read from environment variables
-BASEURL = os.environ.get("BASEURL", "https://rahulshettyacademy.com/AutomationPractice/")
-SELENIUM_GRID_HUB = os.environ.get("SELENIUM_GRID_HUB", "http://localhost:4444/wd/hub")
+load_dotenv()
+# Base URL and Selenium Grid Hub URL from environment variables
+BASEURL = os.environ.get("BASEURL")
+SELENIUM_GRID_HUB = os.environ.get("SELENIUM_GRID_HUB")
 
 @pytest.fixture(scope="class", params=[
     ("chrome", "windows"),
     ("firefox", "windows"),
     ("chrome", "linux"),
     ("firefox", "linux"),
-    # Add more combinations if needed, e.g., macOS, different versions
 ])
 def initiate_driver(request):
     browser, platform = request.param
-    bs_browser = browser.capitalize()
+    browser = browser.lower()
 
     # Set browser options
-    if bs_browser == "Chrome":
+    if browser == "chrome":
         options = ChromeOptions()
-    elif bs_browser == "Firefox":
+    elif browser == "firefox":
         options = FirefoxOptions()
     else:
-        raise ValueError(f"Unsupported browser: {bs_browser}")
+        raise ValueError(f"Unsupported browser: {browser}")
 
     # Set capabilities for Selenium Grid
     capabilities = {
-        "browserName": bs_browser,
-        "platformName": platform.capitalize(),  # depends on your Selenium Grid setup
+        "browserName": browser,
+        "platformName": platform.capitalize(),
         "browserVersion": "latest",
-        # Add any specific capabilities needed for your Selenium Grid environment
     }
 
     for key, value in capabilities.items():
         options.set_capability(key, value)
 
-    print(f"[DEBUG] Starting session at {SELENIUM_GRID_HUB} with browser={bs_browser}, platform={platform}")
+    print(f"[DEBUG] Starting session at {SELENIUM_GRID_HUB} with browser={browser}, platform={platform}")
     driver = webdriver.Remote(command_executor=SELENIUM_GRID_HUB, options=options)
     driver.get(BASEURL)
     request.cls.driver = driver
@@ -65,4 +65,3 @@ def pytest_runtest_makereport(item, call):
                 print(f"[conftest] Saved failure screenshot: {screenshot_path}")
             except Exception as e:
                 print(f"[conftest] Could not save screenshot: {e}")
-

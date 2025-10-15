@@ -2,30 +2,35 @@ import os
 import sys
 import subprocess
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 class TestRunner:
     def __init__(self):
-        self.USER = "chaitanyajikomar_L2bqHZ"
-        self.KEY = "Y7yqtk8XDn4gpzsPyDPA"
-        self.HUB = f"https://{self.USER}:{self.KEY}@hub.browserstack.com/wd/hub"
+        # Your Selenium Grid Hub URL
+        self.hub_url = os.getenv("SELENIUM_GRID_HUB")
+        if not self.hub_url:
+            print("[Runner ERROR] SELENIUM_GRID_HUB is not set.")
+            sys.exit(1)
+        # Path to your test script(s)
+        self.test_path = "Tests/test_practicepage.py"
+        # Optional: report output
+        self.report_path = "Reports/report.html"
 
         self.cmd = [
             "pytest",
             "-v",
-            "/Users/admin/practice_automation/Tests/test_practicepage.py",
-            "--html=Reports/report.html"
+            self.test_path,
+            "--html=" + self.report_path
         ]
 
     def run_tests(self):
-    # Create a copy of current env + BrowserStack env vars
         env = os.environ.copy()
-        env["BSTACK_USER"] = self.USER
-        env["BSTACK_KEY"] = self.KEY
-        env["BSTACK_HUB"] = f"https://{self.USER}:{self.KEY}@hub.browserstack.com/wd/hub"
-        print(f"[Runner DEBUG] BSTACK_USER={env.get('BSTACK_USER')}, BSTACK_KEY={env.get('BSTACK_KEY')}")
+        env["SELENIUM_GRID_HUB"] = self.hub_url
+        print(f"[Runner DEBUG] SELENIUM_GRID_HUB={env.get('SELENIUM_GRID_HUB')}")
         result = subprocess.run(self.cmd, env=env)
         sys.exit(result.returncode)
-
-
 
 if __name__ == "__main__":
     test_runner = TestRunner()
