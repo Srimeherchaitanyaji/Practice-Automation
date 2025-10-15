@@ -1,0 +1,5 @@
+*.env
+venv
+Reports
+log
+local.log
